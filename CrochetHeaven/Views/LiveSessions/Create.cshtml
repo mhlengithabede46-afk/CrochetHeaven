@@ -1,0 +1,146 @@
+﻿@model CrochetHeaven.Models.LiveLessonSession
+
+@{
+    ViewBag.Title = "Schedule Live Lesson";
+    Layout = "~/Views/Shared/_InstructorLayout.cshtml";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+<style>
+    body {
+        background: linear-gradient(135deg, #8e24aa, #3949ab);
+        color: #333;
+        font-family: 'Segoe UI', sans-serif;
+        min-height: 100vh;
+    }
+
+    .page-container {
+        max-width: 750px;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 35px 40px;
+        border-radius: 16px;
+        margin: 40px auto;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        backdrop-filter: blur(8px);
+    }
+
+    h2 {
+        text-align: center;
+        color: #6a1b9a;
+        margin-bottom: 25px;
+        font-weight: 700;
+    }
+
+    label {
+        font-weight: 600;
+        color: #444;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid #ccc;
+        margin-bottom: 18px;
+        font-size: 1rem;
+        transition: 0.3s ease;
+    }
+
+        .form-control:focus {
+            border-color: #8e24aa;
+            outline: none;
+            box-shadow: 0 0 6px rgba(142, 36, 170, 0.3);
+        }
+
+    .alert-info {
+        background: rgba(142, 36, 170, 0.1);
+        border: 1px solid rgba(142, 36, 170, 0.2);
+        border-radius: 8px;
+        padding: 12px 16px;
+        color: #6a1b9a;
+        font-size: 0.95rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-live {
+        display: inline-block;
+        width: 100%;
+        padding: 14px;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(90deg, #6a1b9a, #8e24aa, #3949ab);
+        border: none;
+        border-radius: 10px;
+        box-shadow: 0 6px 18px rgba(106, 27, 154, 0.3);
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+        .btn-live:hover {
+            background: linear-gradient(90deg, #8e24aa, #6a1b9a, #283593);
+            box-shadow: 0 8px 25px rgba(106, 27, 154, 0.45);
+            transform: translateY(-2px);
+        }
+
+    .sessions-link {
+        display: inline-block;
+        margin-bottom: 25px;
+        color: #6a1b9a;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s;
+    }
+
+        .sessions-link:hover {
+            color: #4a148c;
+            text-decoration: underline;
+        }
+</style>
+
+<div class="page-container">
+    <h2>📅 Schedule a Live Crochet Lesson</h2>
+
+    <a href="@Url.Action("Index", "LiveSessions")" class="sessions-link">
+        <i class="fa fa-video"></i> View Scheduled Sessions
+    </a>
+
+    @using (Html.BeginForm("Create", "LiveSessions", FormMethod.Post))
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="form-group">
+            <label for="LessonID">Lesson</label>
+            @Html.DropDownListFor(m => m.LessonID, (SelectList)ViewBag.LessonList, "-- Select Lesson --", new { @class = "form-control" })
+        </div>
+
+        <div class="form-group">
+            <label for="Title">Session Title</label>
+            @Html.TextBoxFor(m => m.Title, new { @class = "form-control", placeholder = "e.g. Crochet Flower Live Demo" })
+        </div>
+
+        <div class="form-group">
+            <label for="Description">Description</label>
+            @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = 3, placeholder = "Brief description of what you’ll cover..." })
+        </div>
+
+        <div class="form-group">
+            <label for="ScheduledAt">Schedule Time</label>
+            @Html.TextBoxFor(m => m.ScheduledAt, "{0:yyyy-MM-ddTHH:mm}", new { @type = "datetime-local", @class = "form-control" })
+        </div>
+
+        <div class="alert-info">
+            <i class="fa fa-info-circle"></i>
+            Jitsi Meet link will be generated automatically — no manual setup required.
+        </div>
+
+        <button type="submit" class="btn-live">
+            <i class="fa fa-broadcast-tower"></i> Schedule Live Session
+        </button>
+    }
+</div>

@@ -1,0 +1,121 @@
+﻿@{
+    Layout = null;
+    var fullName = Session["FullName"] ?? "Instructor";
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewBag.Title - Crochet Heaven Instructor</title>
+
+    <!-- ✅ Core CSS -->
+    <link href="~/Content/bootstrap.min.css" rel="stylesheet" />
+    <link href="~/Content/Design.css" rel="stylesheet" />
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+    <style>
+        body {
+            background-color: #f7f7f7;
+            font-family: "Segoe UI", sans-serif;
+            color: #333;
+        }
+
+        header {
+            background: linear-gradient(90deg, #e91e63, #f06292);
+            color: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+            header h2 {
+                margin: 0;
+                font-weight: 600;
+                letter-spacing: 0.5px;
+            }
+
+        nav {
+            background: #fff;
+            padding: 15px 0;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            border-bottom: 2px solid #eee;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .mode-toggle-btn {
+            background: #f48fb1;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+            .mode-toggle-btn:hover {
+                background: #ec407a;
+                transform: translateY(-2px);
+            }
+
+        main {
+            padding: 40px;
+            min-height: 75vh;
+        }
+
+        footer {
+            background: #fff;
+            color: #888;
+            text-align: center;
+            padding: 20px 0;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+        }
+
+        .logout-btn {
+            background: #d32f2f !important;
+            color: white !important;
+        }
+
+        .welcome-text {
+            position: absolute;
+            right: 25px;
+            top: 25px;
+            color: #fff;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h2><i class="fas fa-chalkboard-teacher"></i> Crochet Heaven - Instructor Portal</h2>
+        <div class="welcome-text">Welcome, <strong>@fullName</strong></div>
+    </header>
+
+    <nav>
+        <a href="@Url.Action("Index", "InstructorLessons")" class="mode-toggle-btn"><i class="fas fa-list"></i> Manage Lessons</a>
+        <a href="@Url.Action("Create", "InstructorLessons")" class="mode-toggle-btn"><i class="fas fa-plus-circle"></i> Create Lesson</a>
+        <a href="@Url.Action("InstructorDashboard", "Dashboard")" class="mode-toggle-btn"><i class="fas fa-chart-line"></i> Dashboard</a>
+        <a href="@Url.Action("Create", "LiveSessions")" class="mode-toggle-btn"><i class="fas fa-chart-line"></i> Live Lessons</a>
+
+        <a href="@Url.Action("Logout", "Account")" class="mode-toggle-btn logout-btn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+    </nav>
+
+    <main>
+        @RenderBody()
+    </main>
+
+    <footer>
+        <p>&copy; @DateTime.Now.Year Crochet Heaven | Instructor Portal</p>
+    </footer>
+
+    <!-- ✅ Scripts -->
+    <script src="~/Scripts/jquery-3.6.0.min.js"></script>
+    <script src="~/Scripts/bootstrap.min.js"></script>
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

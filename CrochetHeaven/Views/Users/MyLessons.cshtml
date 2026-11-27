@@ -1,0 +1,55 @@
+﻿@model IEnumerable<CrochetHeaven.Models.LessonProgressViewModel>
+@{
+    ViewBag.Title = "My Lessons";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";}
+
+<h2>My Lessons</h2>
+
+@if (!string.IsNullOrEmpty(ViewBag.Message))
+{
+    <p>@ViewBag.Message</p>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <tr>
+            <th>Title</th>
+            <th>Difficulty</th>
+            <th>Description</th>
+            <th>Progress</th>
+            <th>Action</th>
+        </tr>
+
+        @foreach (var lesson in Model)
+        {
+            <tr>
+                <td>@lesson.Title</td>
+                <td>@lesson.DifficultyLevel</td>
+                <td>@lesson.Description</td>
+
+                <td>
+                    @if (lesson.IsCompleted)
+                    {
+                        <span class="text-success">Completed</span>
+                    }
+                    else
+                    {
+                        <form action="@Url.Action("MarkLessonCompleted", "Users", new { lessonId = lesson.LessonID })"
+                              method="post"
+                              style="display:inline;">
+                            <button type="submit" class="btn btn-success btn-sm">
+                                Mark as Completed
+                            </button>
+                        </form>
+                    }
+                </td>
+
+                <td>
+                    @Html.ActionLink("View", "Details", "Lessons",
+                        new { id = lesson.LessonID },
+                        new { @class = "btn btn-info btn-sm" })
+                </td>
+            </tr>
+        }
+    </table>
+}

@@ -1,0 +1,26 @@
+﻿@model IEnumerable<CrochetHeaven.Models.Lesson>
+@{
+    ViewBag.Title = "My Lessons";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+<link href="~/Content/Design.css" rel="stylesheet" />
+
+<h1 class="dashboard-title">🎓 My Enrolled Lessons</h1>
+<p class="dashboard-subtitle">Continue your learning journey</p>
+
+@if (!Model.Any())
+{
+    <p>You haven’t enrolled in any lessons yet.</p>
+}
+else
+{
+    <div class="card-grid">
+        @foreach (var lesson in Model)
+        {
+            <a href="@Url.Action("ReviewLesson", "Users", new { id = lesson.LessonID })" class="card-dashboard">
+                <h3>@lesson.Title</h3>
+                <p>@(lesson.Description?.Length > 100 ? lesson.Description.Substring(0, 100) + "..." : lesson.Description)</p>
+            </a>
+        }
+    </div>
+}

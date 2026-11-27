@@ -1,0 +1,45 @@
+﻿@model IEnumerable<CrochetHeaven.Models.Message>
+@{
+    ViewBag.Title = "Chat";
+
+    // ✅ Grab sender/receiver safely from session
+    var senderId = Session["UserID"]?.ToString() ?? "";
+    var senderName = Session["FullName"]?.ToString() ?? "You";
+    var receiverId = Session["ReceiverID"]?.ToString() ?? "";
+    var receiverName = Session["ReceiverName"]?.ToString() ?? "Unknown User";
+}
+
+<h2>Chat with @receiverName</h2>
+
+<div style="border:1px solid #ccc; padding:10px; height:400px; overflow-y:auto; background:#fafafa;">
+    @if (Model != null && Model.Any())
+    {
+        foreach (var msg in Model)
+        {
+            if (msg.SenderId == senderId)
+            {
+                <div style="text-align:right; color:blue; margin-bottom:10px;">
+                    <strong>@senderName:</strong> @msg.MessageContent <br />
+                    <small>@msg.DateSent.ToString("g")</small>
+                </div>
+            }
+            else
+            {
+                <div style="text-align:left; color:green; margin-bottom:10px;">
+                    <strong>@receiverName:</strong> @msg.MessageContent <br />
+                    <small>@msg.DateSent.ToString("g")</small>
+                </div>
+            }
+        }
+    }
+    else
+    {
+        <p>No messages yet. Start chatting!</p>
+    }
+</div>
+
+<form method="post" action="@Url.Action("Send", "Messages")" style="margin-top:10px;">
+    <input type="hidden" name="receiverId" value="@receiverId" />
+    <textarea name="content" class="form-control" rows="3" placeholder="Type your message..." required></textarea>
+    <button type="submit" class="btn btn-primary" style="margin-top:5px;">Send</button>
+</form>

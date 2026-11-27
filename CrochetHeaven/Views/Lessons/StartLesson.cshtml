@@ -1,0 +1,265 @@
+﻿@model IEnumerable<CrochetHeaven.Models.LessonStep>
+@{
+    var lesson = ViewBag.Lesson as CrochetHeaven.Models.Lesson;
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+
+<link href="~/Content/Design.css" rel="stylesheet" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+<style>
+.lesson-player {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 25px;
+}
+.lesson-video {
+    width: 100%;
+    max-width: 800px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    overflow: hidden;
+}
+.lesson-progress {
+    width: 100%;
+    max-width: 800px;
+    height: 20px;
+    background: #eee;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+}
+.lesson-progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #4caf50, #81c784);
+    width: @ViewBag.Progress%;
+    transition: width 0.4s ease;
+}
+.step-container {
+    width: 100%;
+    max-width: 800px;
+}
+.step-card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    margin-bottom: 15px;
+    border-left: 6px solid transparent;
+    transition: 0.3s;
+}
+.step-card.completed {
+    border-left-color: #4caf50;
+    background: #e8f5e9;
+}
+.step-card h4 {
+    color: #d32f2f;
+}
+.complete-btn {
+    background: #4caf50;
+    color: #fff;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.complete-btn:hover {
+    background: #388e3c;
+}
+</style>
+<div class="lesson-player" style="max-width:960px;margin:30px auto;">
+    <h1 style="margin-bottom:6px;">@lesson.Title</h1>
+    <p style="margin-bottom:16px;color:#666;">@lesson.Description</p>
+
+    @if (!string.IsNullOrEmpty(lesson.VideoUrl))
+    {
+        <div style="background:#000; border-radius:8px; overflow:hidden;">
+            <video id="lessonVideo" width="100%" height="480" controls preload="metadata">
+                <source src="@Url.Content(lesson.VideoUrl)" type="video/mp4" />
+                Your browser does not support the video tag.
+            </video>
+        </div>
+    }
+
+    <div style="margin-top:14px;">
+        <div style="height:14px; background:#eee; border-radius:12px; overflow:hidden;">
+            <div id="lessonProgressBar" style="width:@ViewBag.Progress%;height:100%;background:#4caf50;"></div>
+        </div>
+        <p style="margin-top:8px;"><strong id="progressText">@Math.Round((double)ViewBag.Progress, 1)%</strong> complete</p>
+        <p id="completionMessage" style="display:none;color:#2e7d32;font-weight:700;">✅ Lesson complete — nice work!</p>
+    </div>
+
+    <hr />
+
+    <h3>Steps</h3>
+    <div class="step-container">
+        @foreach (var step in Model)
+        {
+            <div class="step-card" style="margin:12px 0;padding:12px;border-radius:8px;border:1px solid #eee;">
+                <h4>Step @step.StepOrder: @step.StepTitle</h4>
+                <p>@step.StepDescription</p>
+
+                @if (!step.IsMandatory)
+                {
+                    using (Html.BeginForm("CompleteStep", "Lessons", FormMethod.Post, new { @class = "inline-complete-form" }))
+                    {
+                        @Html.Hidden("stepId", step.LessonStepID)
+                        <button type="submit" class="mode-toggle-btn" style="background:#1976d2;color:#fff;padding:8px 12px;border-radius:6px;">
+                            ✅ Mark Step as Complete
+                        </button>
+                    }
+                }
+                else
+                {
+                    <span style="color:green; font-weight:bold;">✔ Completed</span>
+                }
+            </div>
+        }
+    </div>
+    <!-- Review Modal -->
+    <div id="reviewModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%;
+background:rgba(0,0,0,0.6); z-index:9999; justify-content:center; align-items:center;">
+        <div style="background:#fff; color:#333; border-radius:12px; padding:30px; width:400px; max-width:90%;">
+            <h2 style="margin-bottom:15px; text-align:center;">Rate this Lesson</h2>
+            <p style="text-align:center;">Tell us what you thought of <strong>@lesson.Title</strong></p>
+
+            <div id="starRating" style="display:flex; justify-content:center; gap:8px; margin:15px 0;">
+                <i class="fa-regular fa-star" data-value="1" style="font-size:24px; cursor:pointer;"></i>
+                <i class="fa-regular fa-star" data-value="2" style="font-size:24px; cursor:pointer;"></i>
+                <i class="fa-regular fa-star" data-value="3" style="font-size:24px; cursor:pointer;"></i>
+                <i class="fa-regular fa-star" data-value="4" style="font-size:24px; cursor:pointer;"></i>
+                <i class="fa-regular fa-star" data-value="5" style="font-size:24px; cursor:pointer;"></i>
+            </div>
+
+            <textarea id="reviewComment" placeholder="Leave a short comment..."
+                      style="width:100%; height:80px; border-radius:6px; border:1px solid #ccc; padding:8px; resize:none;"></textarea>
+
+            <div style="display:flex; justify-content:space-between; margin-top:15px;">
+                <button id="cancelReviewBtn" class="mode-toggle-btn" style="background:#ccc;">Cancel</button>
+                <button id="submitReviewBtn" class="mode-toggle-btn" style="background:#4caf50;">Submit</button>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+(function() {
+    const video = document.getElementById("lessonVideo");
+    const progressBar = document.getElementById("lessonProgressBar");
+    const progressText = document.getElementById("progressText");
+    const completionMessage = document.getElementById("completionMessage");
+    const reviewModal = document.getElementById("reviewModal");
+    const stars = document.querySelectorAll("#starRating i");
+    const submitBtn = document.getElementById("submitReviewBtn");
+    const cancelBtn = document.getElementById("cancelReviewBtn");
+    const commentBox = document.getElementById("reviewComment");
+    let selectedRating = 0;
+
+    if (!video) return;
+
+    let lastReported = parseFloat(progressBar.style.width) || 0;
+    let reportingTimeout = null;
+    const lessonId = @lesson.LessonID;
+
+    // ⭐ Star rating selection
+    stars.forEach(star => {
+        star.addEventListener("click", () => {
+            selectedRating = parseInt(star.dataset.value);
+            stars.forEach(s => {
+                s.classList.remove("fa-solid", "text-yellow-500");
+                s.classList.add("fa-regular");
+            });
+            for (let i = 0; i < selectedRating; i++) {
+                stars[i].classList.remove("fa-regular");
+                stars[i].classList.add("fa-solid");
+                stars[i].style.color = "#fbc02d";
+            }
+        });
+    });
+
+    // Submit simulated review
+    submitBtn.addEventListener("click", () => {
+        if (selectedRating === 0) {
+            alert("Please select a star rating first!");
+            return;
+        }
+        reviewModal.style.display = "none";
+        alert("✅ Thank you! Your review has been submitted.");
+    });
+
+    cancelBtn.addEventListener("click", () => {
+        reviewModal.style.display = "none";
+    });
+
+    function reportProgress(percent) {
+        fetch('/Lessons/UpdateAttendance', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ lessonId: lessonId, progress: Math.round(percent) })
+        }).catch(err => console.warn('progress report failed', err));
+    }
+
+    video.addEventListener('timeupdate', function () {
+        if (!video.duration || isNaN(video.duration)) return;
+        const percent = (video.currentTime / video.duration) * 100;
+        progressBar.style.width = percent + "%";
+        progressText.textContent = Math.round(percent) + "% complete";
+
+        if (Math.abs(percent - lastReported) >= 2) {
+            lastReported = percent;
+            if (reportingTimeout) clearTimeout(reportingTimeout);
+            reportingTimeout = setTimeout(() => reportProgress(lastReported), 300);
+        }
+
+        if (percent >= 98.5) {
+            setTimeout(markLessonComplete, 1000);
+        }
+    });
+
+    video.addEventListener('pause', function () {
+        const percent = (video.currentTime / video.duration) * 100;
+        reportProgress(percent);
+    });
+
+    video.addEventListener('ended', function () {
+        reportProgress(100);
+        markLessonComplete();
+    });
+
+    function markLessonComplete() {
+        if (completionMessage.style.display === "block") return;
+
+        fetch('/Lessons/MarkLessonComplete', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify({ lessonId: lessonId })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data && data.success) {
+                completionMessage.style.display = "block";
+                progressBar.style.width = "100%";
+                progressText.textContent = "100% complete";
+
+                // 🧵 Auto show review modal after 2s
+                setTimeout(() => {
+                    reviewModal.style.display = "flex";
+                }, 2000);
+            }
+        })
+        .catch(err => console.error(err));
+    }
+})();
+    </script>
+}
+

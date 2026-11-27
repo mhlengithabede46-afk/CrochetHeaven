@@ -1,0 +1,33 @@
+﻿@model IEnumerable<CrochetHeaven.Models.LessonStep>
+@{
+    ViewBag.Title = "Review Lesson";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";}
+
+<h2>@ViewBag.LessonTitle</h2>
+
+<div class="progress mb-4" style="height: 25px;">
+    <div class="progress-bar" role="progressbar"
+         style="width:@ViewBag.Progress%"
+         aria-valuenow="@ViewBag.Progress" aria-valuemin="0" aria-valuemax="100">
+        @ViewBag.Progress%
+    </div>
+</div>
+
+@foreach (var step in Model)
+{
+    <div class="card mb-3 p-3">
+        <h4>@step.StepOrder. @step.StepTitle</h4>
+        <p>@step.StepDescription</p>
+
+        @if (step.IsCompleted)
+        {
+            <button class="btn btn-success" disabled>✅ Completed</button>
+        }
+        else
+        {
+            <a href="@Url.Action("MarkStepComplete", "Lessons", new { stepId = step.LessonStepID })" class="btn btn-primary">
+                Mark as Done
+            </a>
+        }
+    </div>
+}

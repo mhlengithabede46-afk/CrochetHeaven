@@ -1,0 +1,135 @@
+﻿@{
+    ViewBag.Title = "Admin Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="~/Content/Design.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<h2 style="text-align:center; color:#d32f2f;">Admin Dashboard</h2>
+
+<!-- ✅ Use Sessions to populate totals -->
+<div class="card-grid">
+    <a href="@Url.Action("Users", "Admin")" class="card-dashboard">
+        <i class="fas fa-users"></i>
+        <h3>Manage Users</h3>
+        <p>Total: @Session["TotalUsers"]</p>
+    </a>
+
+    <a href="@Url.Action("Lessons", "Admin")" class="card-dashboard">
+        <i class="fas fa-book"></i>
+        <h3>Manage Lessons</h3>
+        <p>Total: @Session["TotalLessons"]</p>
+    </a>
+
+    <a href="@Url.Action("Attendance", "Admin")" class="card-dashboard">
+        <i class="fas fa-check-circle"></i>
+        <h3>Track Attendance</h3>
+        <p>Joined: @Session["TotalEnrollments"]</p>
+    </a>
+
+    <a href="@Url.Action("Index", "Forum")" class="card-dashboard">
+        <i class="fas fa-comments"></i>
+        <h3>Forum Posts</h3>
+        <p>Total: @Session["TotalPosts"]</p>
+    </a>
+</div>
+
+<hr />
+
+<!-- ✅ Dashboard Graphs Grid -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 40px;">
+    <div>
+        <h3 style="text-align:center;">📈 User Growth</h3>
+        <canvas id="userGrowthChart"></canvas>
+    </div>
+
+    <div>
+        <h3 style="text-align:center;">🔥 Lessons Created</h3>
+        <canvas id="lessonChart"></canvas>
+    </div>
+
+    <div>
+        <h3 style="text-align:center;">🎯 Attendance Summary</h3>
+        <canvas id="attendanceChart"></canvas>
+    </div>
+
+    <div>
+        <h3 style="text-align:center;">💬 Forum Activity</h3>
+        <canvas id="forumChart"></canvas>
+    </div>
+</div>
+
+<script>
+    // ✅ Pull data directly from Session
+    const totalUsers = @Session["TotalUsers"];
+    const totalLessons = @Session["TotalLessons"];
+    const totalEnrollments = @Session["TotalEnrollments"];
+    const totalPosts = @Session["TotalPosts"];
+
+    const userGrowth = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Session["UserGrowth"] ?? new int[] {}));
+    const lessonGrowth = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Session["LessonGrowth"] ?? new int[] {}));
+    const attendanceData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Session["AttendanceData"] ?? new int[] {0,0}));
+    const forumData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(Session["ForumData"] ?? new int[] {0,0,0,0}));
+
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    // ✅ Chart 1: User Growth (Line)
+    new Chart(document.getElementById('userGrowthChart'), {
+        type: 'line',
+        data: {
+            labels: months.slice(0, userGrowth.length),
+            datasets: [{
+                label: 'New Users',
+                data: userGrowth,
+                borderColor: '#d32f2f',
+                backgroundColor: 'rgba(211, 47, 47, 0.2)',
+                fill: true,
+                tension: 0.3
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    // ✅ Chart 2: Lessons (Bar)
+    new Chart(document.getElementById('lessonChart'), {
+        type: 'bar',
+        data: {
+            labels: months.slice(0, lessonGrowth.length),
+            datasets: [{
+                label: 'Lessons Created',
+                data: lessonGrowth,
+                backgroundColor: '#ff7043'
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    // ✅ Chart 3: Attendance (Doughnut)
+    new Chart(document.getElementById('attendanceChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Joined', 'Completed'],
+            datasets: [{
+                data: attendanceData,
+                backgroundColor: ['#29b6f6', '#66bb6a']
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+
+    // ✅ Chart 4: Forum Activity (Radar)
+    new Chart(document.getElementById('forumChart'), {
+        type: 'radar',
+        data: {
+            labels: ['Threads', 'Replies', 'Likes', 'Reports'],
+            datasets: [{
+                data: forumData,
+                backgroundColor: 'rgba(103, 58, 183, 0.2)',
+                borderColor: '#673ab7',
+                pointBackgroundColor: '#512da8'
+            }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+</script>

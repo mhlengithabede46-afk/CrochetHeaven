@@ -1,0 +1,124 @@
+﻿@model IEnumerable<CrochetHeaven.Models.Lesson>
+@{
+    ViewBag.Title = "Available Lessons";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+    bool hasPaid = ViewBag.HasPaid != null && (bool)ViewBag.HasPaid;
+}
+<link href="~/Content/Design.css" rel="stylesheet" />
+
+<h1 class="dashboard-title">🧶 Available Lessons</h1>
+<p class="dashboard-subtitle">Choose a lesson to start your crochet journey!</p>
+
+@if (!hasPaid)
+{
+    <div id="payment-overlay" style="position:fixed; top:0; left:0; width:100%; height:100%;
+        background:rgba(0,0,0,0.7); display:flex; justify-content:center; align-items:center; z-index:1000;">
+        <div style="background:#fff; color:#333; padding:40px; border-radius:16px; text-align:center; width:420px;
+            box-shadow:0 8px 25px rgba(0,0,0,0.4); font-family:'Segoe UI',sans-serif;">
+
+            <h2 style="margin-bottom:15px;">💳 Secure Payment</h2>
+            <p style="margin-bottom:20px;">Complete your one-time payment to unlock all crochet lessons.</p>
+
+            <form id="fakePaymentForm">
+                <div style="text-align:left; margin-bottom:12px;">
+                    <label>Cardholder Name</label>
+                    <input type="text" id="cardName" placeholder="e.g. Jane Doe"
+                           style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;">
+                </div>
+                <div style="text-align:left; margin-bottom:12px;">
+                    <label>Card Number</label>
+                    <input type="text" id="cardNumber" placeholder="1234 5678 9012 3456" maxlength="19"
+                           style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;">
+                </div>
+                <div style="display:flex; gap:10px; margin-bottom:12px;">
+                    <div style="flex:1; text-align:left;">
+                        <label>Expiry</label>
+                        <input type="text" id="expiry" placeholder="MM/YY" maxlength="5"
+                               style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;">
+                    </div>
+                    <div style="flex:1; text-align:left;">
+                        <label>CVV</label>
+                        <input type="password" id="cvv" placeholder="***" maxlength="3"
+                               style="width:100%; padding:8px; border:1px solid #ccc; border-radius:6px;">
+                    </div>
+                </div>
+                <div style="text-align:left; margin-bottom:15px;">
+                    <label>Amount</label>
+                    <input type="text" value="R199.99" readonly
+                           style="width:100%; padding:8px; background:#f3f3f3; border:1px solid #ccc; border-radius:6px;">
+                </div>
+                <button type="submit"
+                        style="background:#43a047; color:#fff; padding:10px 25px; border:none;
+                               border-radius:8px; cursor:pointer; width:100%; font-size:1rem;">
+                    Pay Now
+                </button>
+            </form>
+
+            <p id="payment-status" style="margin-top:15px; color:#43a047; font-weight:600; display:none;">
+                ✅ Payment successful! Unlocking your lessons...
+            </p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("fakePaymentForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const cardName = document.getElementById("cardName").value.trim();
+            const cardNumber = document.getElementById("cardNumber").value.trim();
+            const expiry = document.getElementById("expiry").value.trim();
+            const cvv = document.getElementById("cvv").value.trim();
+
+            if (!cardName || !cardNumber || !expiry || !cvv) {
+                alert("⚠ Please fill in all fields before proceeding.");
+                return;
+            }
+
+            // Simple fake validation
+            if (cardNumber.length < 16) {
+                alert("⚠ Invalid card number.");
+                return;
+            }
+
+            // Show success message
+            document.getElementById("payment-status").style.display = "block";
+
+            // Simulate processing delay
+            setTimeout(() => {
+                fetch('/Account/SimulatePayment', { method: 'POST' })
+                    .then(() => location.reload());
+            }, 2000);
+        });
+    </script>
+}
+
+else
+{
+    <div class="card-grid">
+        @foreach (var lesson in Model)
+        {
+            <a href="@Url.Action("Details", "Lessons", new { id = lesson.LessonID })"
+               class="card-dashboard" style="text-decoration:none; color:inherit;">
+                @if (!string.IsNullOrEmpty(lesson.VideoUrl))
+                {
+                    <video width="100%" height="180" controls style="border-radius: 12px 12px 0 0;">
+                        <source src="@Url.Content(lesson.VideoUrl)" type="video/mp4" />
+                        Your browser does not support the video tag.
+                    </video>
+                }
+                else
+                {
+                    <img src="@Url.Content("~/Content/placeholder.jpg")"
+                         alt="No video available"
+                         style="width:100%; height:180px; object-fit:cover; border-radius:12px 12px 0 0;" />
+                }
+
+                <div style="padding:15px;">
+                    <h3>@lesson.Title</h3>
+                    <p>@(lesson.Description?.Length > 100 ? lesson.Description.Substring(0, 100) + "..." : lesson.Description)</p>
+                    <p><strong>Difficulty:</strong> @lesson.DifficultyLevel</p>
+                </div>
+            </a>
+        }
+    </div>
+}

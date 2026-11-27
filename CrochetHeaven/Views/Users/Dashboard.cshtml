@@ -1,0 +1,214 @@
+﻿@model IEnumerable<CrochetHeaven.Models.LiveLessonSession>
+
+@{
+    ViewBag.Title = "User Dashboard";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+<style>
+    body {
+        background: linear-gradient(to bottom right, #8e24aa, #3949ab);
+        color: #fff;
+        font-family: 'Segoe UI', sans-serif;
+        min-height: 100vh;
+    }
+
+    .dashboard-title {
+        text-align: center;
+        font-size: 2rem;
+        margin-top: 40px;
+        color: #fff;
+    }
+
+    .dashboard-subtitle {
+        text-align: center;
+        margin-bottom: 40px;
+        color: #e0e0e0;
+    }
+
+    .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 25px;
+        padding: 0 40px 60px;
+    }
+
+    .card-dashboard {
+        background: #fff;
+        color: #333;
+        text-decoration: none;
+        border-radius: 16px;
+        padding: 25px;
+        box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+        transition: all 0.3s ease;
+    }
+
+        .card-dashboard:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        .card-dashboard i {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #6a1b9a;
+        }
+
+        .card-dashboard h3 {
+            margin: 10px 0;
+            color: #222;
+        }
+
+        .card-dashboard p {
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+    .mode-toggle-container {
+        text-align: right;
+        padding: 20px 40px;
+    }
+
+    .mode-toggle-btn {
+        background: #6a1b9a;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 20px;
+        cursor: pointer;
+        transition: background 0.3s;
+    }
+
+        .mode-toggle-btn:hover {
+            background: #4a148c;
+        }
+    /* Dark mode */
+
+    .dark-mode body {
+        background: #1a1a1a;
+        color: #eee;
+    }
+
+    .dark-mode .card-dashboard {
+        background: #2b2b2b;
+        color: #eee;
+    }
+</style> <div class="mode-toggle-container"> <button class="mode-toggle-btn" id="modeToggleBtn">🌓 Toggle Mode</button> </div>
+<h1 class="dashboard-title">Welcome, @ViewBag.FullName!</h1> <p class="dashboard-subtitle">Here’s your Crochet Heaven dashboard</p> <div class="card-grid">
+    <a href="@Url.Action("Index", "Lessons")" class="card-dashboard"> <i class="fas fa-list"></i> <h3>All Lessons</h3> <p>Explore all available crochet tutorials.</p> </a>
+    <a href="@Url.Action("MyLessons", "Lessons")" class="card-dashboard">
+        <i class="fas fa-graduation-cap"></i>
+        <h3>My Lessons</h3>
+        <p>Continue or review your enrolled lessons.</p>
+    </a>
+
+    @*<a href="@Url.Action("ReviewLesson2", "Users")" class="card-dashboard">
+        <i class="fas fa-clipboard-check"></i>
+        <h3>Review Lessons</h3>
+        <p>See your progress and completed lessons.</p>
+    </a>*@
+
+    <a href="@Url.Action("Index", "Forum")" class="card-dashboard">
+        <i class="fas fa-comments"></i>
+        <h3>Community Forum</h3>
+        <p>Join discussions and share your crochet ideas.</p>
+    </a>
+
+    <a href="@Url.Action("Inbox", "Messages")" class="card-dashboard">
+        <i class="fas fa-envelope"></i>
+        <h3>Messages</h3>
+        <p>View and reply to your messages.</p>
+    </a>
+    @if (Model != null && Model.Any())
+    {
+        foreach (var session in Model)
+        {
+            <a href="@Url.Action("JoinLiveLesson", "Lessons")"
+               class="btn-small"
+               style="background:#43a047; color:white;">
+                <i class="fa fa-video"></i> Join Live
+            </a>
+
+
+        }
+    }
+    else
+    {
+        <a class="card-dashboard" style="background:#757575; color:white; cursor:default;">
+            <i class="fa fa-video-slash"></i>
+            <h3>No Active Live Lessons</h3>
+            <p>Check back later for live sessions!</p>
+        </a>
+    }
+
+
+
+
+    <a href="#" class="card-dashboard">
+        <i class="fas fa-user-edit"></i>
+        <h3>Edit Profile</h3>
+        <p>Update your personal details and preferences.</p>
+    </a>
+    <a href="#" id="startLessonBtn" class="card-dashboard" style="background:#4caf50; color:#fff;">
+        <i class="fas fa-play-circle"></i>
+        <h3>Start Lesson</h3>
+        <p>Select and start a lesson of your choice.</p>
+    </a>
+
+    <!-- Hidden dropdown modal -->
+    <div id="lessonSelectModal" style="display:none; position:fixed; top:50%; left:50%;
+     transform:translate(-50%, -50%); background:#fff; padding:30px; border-radius:12px;
+     box-shadow:0 6px 20px rgba(0,0,0,0.3); z-index:999;">
+        <h3>Select a Lesson</h3>
+        <select id="lessonDropdown" class="form-control" style="margin:10px 0; width:100%; padding:8px;">
+            <option value="">-- Choose a lesson --</option>
+        </select>
+        <div style="display:flex; justify-content:space-between;">
+            <button id="cancelLessonSelect" class="mode-toggle-btn" style="background:#ccc;">Cancel</button>
+            <button id="confirmLessonSelect" class="mode-toggle-btn" style="background:#4caf50;">Start</button>
+        </div>
+    </div>
+
+
+
+    <a href="@Url.Action("Logout", "Account")" class="card-dashboard" style="background:#d32f2f; color:#fff;">
+        <i class="fas fa-sign-out-alt"></i>
+        <h3>Logout</h3>
+        <p>Sign out of your account safely.</p>
+    </a>
+    <script>
+        document.getElementById("startLessonBtn").addEventListener("click", function (e) {
+            e.preventDefault();
+            loadLessonOptions();
+            document.getElementById("lessonSelectModal").style.display = "block";
+        });
+
+        document.getElementById("cancelLessonSelect").addEventListener("click", function () {
+            document.getElementById("lessonSelectModal").style.display = "none";
+        });
+
+        document.getElementById("confirmLessonSelect").addEventListener("click", function () {
+            var lessonId = document.getElementById("lessonDropdown").value;
+            if (lessonId) {
+                window.location.href = '/Lessons/StartLesson?id=' + lessonId;
+            } else {
+                alert("Please select a lesson first!");
+            }
+        });
+
+        function loadLessonOptions() {
+            fetch('/Users/GetUserLessons')
+                .then(response => response.json())
+                .then(data => {
+                    const dropdown = document.getElementById("lessonDropdown");
+                    dropdown.innerHTML = '<option value="">-- Choose a lesson --</option>';
+                    data.forEach(lesson => {
+                        const opt = document.createElement("option");
+                        opt.value = lesson.LessonID;
+                        opt.textContent = lesson.Title;
+                        dropdown.appendChild(opt);
+                    });
+                })
+                .catch(err => console.error('Error fetching lessons:', err));
+        }
+    </script>

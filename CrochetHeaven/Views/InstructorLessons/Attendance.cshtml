@@ -1,0 +1,125 @@
+﻿@model IEnumerable<CrochetHeaven.Models.ViewModels.AttendanceViewModel>
+
+@{
+    ViewBag.Title = "Lesson Attendance";
+    Layout = "~/Views/Shared/_InstructorLayout.cshtml";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+<style>
+    .attendance-container {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 8px 18px rgba(0,0,0,0.1);
+        padding: 30px;
+        margin-top: 30px;
+    }
+
+    h2 {
+        color: #d32f2f;
+        margin-bottom: 25px;
+        font-weight: 700;
+        font-size: 1.8rem;
+    }
+
+    .dashboard-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.95rem;
+    }
+
+        .dashboard-table th {
+            background: #f44336;
+            color: white;
+            padding: 12px 10px;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .dashboard-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .dashboard-table tr:nth-child(even) {
+            background: #fafafa;
+        }
+
+        .dashboard-table tr:hover {
+            background: #fbe9e7;
+            transition: 0.2s ease;
+        }
+
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 0.85rem;
+    }
+
+    .status-completed {
+        background: #c8e6c9;
+        color: #256029;
+    }
+
+    .status-progress {
+        background: #fff9c4;
+        color: #827717;
+    }
+
+    .no-data {
+        background: #fff3f3;
+        border: 1px solid #ffcdd2;
+        padding: 15px;
+        border-radius: 10px;
+        color: #b71c1c;
+        font-weight: 500;
+        text-align: center;
+    }
+</style>
+
+<div class="attendance-container">
+    <h2><i class="fa fa-users"></i> Attendance for: <span style="color:#333;">@ViewBag.LessonTitle</span></h2>
+
+    @if (!Model.Any())
+    {
+        <div class="no-data">
+            <i class="fa fa-exclamation-circle"></i> No users have enrolled or attended this lesson yet.
+        </div>
+    }
+    else
+    {
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th><i class="fa fa-user"></i> Name</th>
+                    <th><i class="fa fa-envelope"></i> Email</th>
+                    <th><i class="fa fa-calendar"></i> Enrolled On</th>
+                    <th><i class="fa fa-check-circle"></i> Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td>@user.FullName</td>
+                        <td>@user.Email</td>
+                        <td>@string.Format("{0:yyyy-MM-dd}", user.EnrolledOn)</td>
+                        <td>
+                            @if (user.IsCompleted)
+                            {
+                                <span class="status-badge status-completed">✔ Completed</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge status-progress">⏳ In Progress</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

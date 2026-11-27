@@ -1,0 +1,18 @@
+﻿@model CrochetHeaven.Models.LiveLessonSession
+@{
+    ViewBag.Title = "Live Lesson";
+    Layout = "~/Views/Shared/_InstructorLayout.cshtml";
+}
+
+<h2>🎥 @ViewBag.LessonTitle</h2>
+<p>Live session is active. Participants can join using the same link.</p>
+
+<iframe src="@ViewBag.RoomUrl"
+        allow="camera; microphone; fullscreen; display-capture"
+        style="width:100%; height:80vh; border:0; border-radius:10px;">
+</iframe>
+
+<div style="margin-top:20px;">
+    <a href="@Url.Action("End", "InstructorLessons", new { id = Model.LiveLessonSessionID })"
+       class="btn btn-danger">🛑 End Session</a>
+</div>

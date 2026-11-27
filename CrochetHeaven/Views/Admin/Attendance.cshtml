@@ -1,0 +1,39 @@
+﻿@model IEnumerable<CrochetHeaven.Models.AttendanceViewModel>
+
+@{
+    ViewBag.Title = "Lesson Attendance";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h2>Lesson Attendance</h2>
+
+<table class="table table-bordered table-hover">
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Lesson</th>
+            <th>Date Joined</th>
+            <th>Completed</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var record in Model)
+        {
+            <tr>
+                <td>@record.FullName</td>
+                <td>@record.LessonTitle</td>
+                <td>@record.DateJoined.ToString("g")</td>
+                <td>
+                    @if (record.IsCompleted)
+                    {
+                        <span class="badge bg-success">Yes</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">No</span>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

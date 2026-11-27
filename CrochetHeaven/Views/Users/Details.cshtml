@@ -1,0 +1,98 @@
+﻿@model CrochetHeaven.Models.User
+
+@{
+    ViewBag.Title = "Details";
+}
+
+<h2>Details</h2>
+
+<div>
+    <h4>User</h4>
+    <hr />
+    <dl class="dl-horizontal">
+        <dt>
+            @Html.DisplayNameFor(model => model.FullName)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.FullName)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Email)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Email)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Password)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Password)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.PhoneNumber)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.PhoneNumber)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.Location)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.Location)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.DateRegistered)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.DateRegistered)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.AttendedLessons)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.AttendedLessons)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.CompletedLessons)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.CompletedLessons)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.ForumPosts)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.ForumPosts)
+        </dd>
+
+        <dt>
+            @Html.DisplayNameFor(model => model.RatingsGiven)
+        </dt>
+
+        <dd>
+            @Html.DisplayFor(model => model.RatingsGiven)
+        </dd>
+
+    </dl>
+</div>
+<p>
+    @Html.ActionLink("Edit", "Edit", new { id = Model.UserID }) |
+    @Html.ActionLink("Back to List", "Index")
+</p>

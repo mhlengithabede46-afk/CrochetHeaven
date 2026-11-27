@@ -1,0 +1,16 @@
+﻿@model CrochetHeaven.Models.ForumPost
+@{
+    ViewBag.Title = "Post Details";
+}
+
+<h2>@Model.Title</h2>
+<p>@Model.Content</p>
+<small>Posted on @Model.DatePosted.ToString("g")</small>
+
+<p style="margin-top:20px;">
+    <form method="post" action="@Url.Action("Like", "Forum", new { id = Model.PostID })">
+        <button type="submit" class="btn btn-outline-danger">❤️ Like (@Model.Likes)</button>
+    </form>
+</p>
+
+<a href="@Url.Action("Index", "Forum")" class="btn btn-secondary">Back to Forum</a>

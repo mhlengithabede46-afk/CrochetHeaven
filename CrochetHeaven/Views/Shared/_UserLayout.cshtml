@@ -1,0 +1,344 @@
+﻿@{
+    var fullName = ViewBag.FullName ?? "User";
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Crochet Heaven</title>
+
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+    <style>
+        body {
+            background: linear-gradient(to bottom right, #8e24aa, #3949ab);
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        nav.navbar {
+            background: rgba(30, 30, 30, 0.9);
+            backdrop-filter: blur(5px);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+
+            nav.navbar a.nav-link, nav.navbar .navbar-brand {
+                color: #f5f5f5 !important;
+                font-weight: 500;
+                transition: 0.3s;
+            }
+
+                nav.navbar a.nav-link:hover {
+                    color: #ba68c8 !important;
+                }
+
+        .navbar-brand i {
+            margin-right: 6px;
+            color: #ce93d8;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+
+        .mode-toggle-btn {
+            background: #6a1b9a;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 14px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+            .mode-toggle-btn:hover {
+                background: #4a148c;
+            }
+
+        .dark-mode {
+            background: #121212 !important;
+            color: #eee !important;
+        }
+
+            .dark-mode nav.navbar {
+                background: rgba(0, 0, 0, 0.85);
+            }
+
+            .dark-mode footer {
+                color: #999;
+            }
+
+        /* === Chatbot Styles === */
+        #chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 25px;
+            z-index: 9999;
+        }
+
+        .chatbot-btn {
+            background: #6a1b9a;
+            border: none;
+            border-radius: 50%;
+            color: white;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+            .chatbot-btn:hover {
+                transform: scale(1.1);
+            }
+
+        #chatbot-window {
+            position: fixed;
+            bottom: 90px;
+            right: 25px;
+            width: 320px;
+            height: 420px;
+            background: #fff;
+            color: #333;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chatbot-hidden {
+            display: none;
+        }
+
+        .chatbot-header {
+            background: #8e24aa;
+            color: white;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-body {
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        .chatbot-message {
+            margin: 8px 0;
+            padding: 8px 10px;
+            border-radius: 10px;
+            line-height: 1.4;
+        }
+
+            .chatbot-message.bot {
+                background: #f3e5f5;
+                color: #333;
+            }
+
+            .chatbot-message.user {
+                background: #d1c4e9;
+                color: #000;
+                align-self: flex-end;
+                text-align: right;
+            }
+
+        .chatbot-input {
+            display: flex;
+            border-top: 1px solid #ccc;
+        }
+
+            .chatbot-input input {
+                flex: 1;
+                border: none;
+                padding: 10px;
+                outline: none;
+            }
+
+            .chatbot-input button {
+                background: #8e24aa;
+                color: white;
+                border: none;
+                width: 50px;
+                cursor: pointer;
+            }
+
+        .chatbot-suggestions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+            .chatbot-suggestions button {
+                background: #e1bee7;
+                border: none;
+                border-radius: 5px;
+                padding: 5px 8px;
+                cursor: pointer;
+                font-size: 0.85rem;
+            }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="@Url.Action("Dashboard", "Users")">
+                <i class="fa fa-yarn"></i> Crochet Heaven
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">@Html.ActionLink("All Lessons", "Index", "Lessons", null, new { @class = "nav-link" })</li>
+                    <li class="nav-item">@Html.ActionLink("My Lessons", "MyLessons", "Lessons", null, new { @class = "nav-link" })</li>
+                    <li class="nav-item">@Html.ActionLink("Review Lessons", "ReviewLesson2", "Users", null, new { @class = "nav-link" })</li>
+                    <li class="nav-item">@Html.ActionLink("Forum", "Index", "Forum", null, new { @class = "nav-link" })</li>
+                    <li class="nav-item">@Html.ActionLink("Messages", "Inbox", "Messages", null, new { @class = "nav-link" })</li>
+                </ul>
+
+                <ul class="navbar-nav">
+                    <li class="nav-item"><button id="modeToggleBtn" class="mode-toggle-btn">🌓</button></li>
+                    <li class="nav-item"><span class="nav-link disabled" style="color:#ba68c8;">👤 @fullName</span></li>
+                    <li class="nav-item">@Html.ActionLink("Logout", "Logout", "Account", null, new { @class = "nav-link text-danger" })</li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container body-content" style="padding-top:30px;">
+        @RenderBody()
+        <hr />
+        <footer>
+            <p>&copy; @DateTime.Now.Year - Crochet Heaven | Crafted with 🧶</p>
+        </footer>
+    </main>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+
+    <!-- Chatbot Floating Button and Window -->
+    <div id="chatbot-container">
+        <button id="chatbot-toggle" class="chatbot-btn">💬</button>
+        <div id="chatbot-window" class="chatbot-hidden">
+            <div class="chatbot-header">
+                <span>Need Help?</span>
+                <button id="chatbot-close">×</button>
+            </div>
+            <div class="chatbot-body" id="chatbot-body">
+                <div class="chatbot-message bot">Hi! 👋 How can I help you navigate Crochet Heaven today?</div>
+                <div class="chatbot-suggestions">
+                    <button class="suggestion">What can I do here?</button>
+                    <button class="suggestion">How do I start a lesson?</button>
+                    <button class="suggestion">Where can I edit my profile?</button>
+                </div>
+            </div>
+            <div class="chatbot-input">
+                <input type="text" id="chatbot-input-field" placeholder="Type your question..." />
+                <button id="chatbot-send">➤</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            console.log("✅ Chatbot ready");
+
+            // === DARK MODE TOGGLE ===
+            const modeToggle = document.getElementById("modeToggleBtn");
+            if (modeToggle) {
+                modeToggle.addEventListener("click", () => {
+                    document.body.classList.toggle("dark-mode");
+                });
+            }
+
+            // === CHATBOT ELEMENTS ===
+            const chatbotBtn = document.getElementById("chatbot-toggle");
+            const chatbotWindow = document.getElementById("chatbot-window");
+            const chatbotClose = document.getElementById("chatbot-close");
+            const chatbotSend = document.getElementById("chatbot-send");
+            const chatbotInput = document.getElementById("chatbot-input-field");
+            const chatbotBody = document.getElementById("chatbot-body");
+
+            if (chatbotBtn) chatbotBtn.addEventListener("click", () => chatbotWindow.classList.toggle("chatbot-hidden"));
+            if (chatbotClose) chatbotClose.addEventListener("click", () => chatbotWindow.classList.add("chatbot-hidden"));
+
+            if (chatbotSend) chatbotSend.addEventListener("click", sendMessage);
+            if (chatbotInput) {
+                chatbotInput.addEventListener("keypress", e => {
+                    if (e.key === "Enter") sendMessage();
+                });
+            }
+
+            // === PREDEFINED SUGGESTIONS ===
+            document.querySelectorAll(".suggestion").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    chatbotInput.value = btn.textContent;
+                    sendMessage();
+                });
+            });
+
+            // === ADD MESSAGE TO CHAT ===
+            function appendMessage(text, sender) {
+                const msg = document.createElement("div");
+                msg.classList.add("chatbot-message", sender);
+                msg.textContent = text;
+                chatbotBody.appendChild(msg);
+                chatbotBody.scrollTop = chatbotBody.scrollHeight;
+            }
+
+            // === FIXED: ASYNC SEND FUNCTION ===
+            async function sendMessage() {
+                const userMsg = chatbotInput.value.trim();
+                if (!userMsg) return;
+
+                appendMessage(userMsg, "user");
+                chatbotInput.value = "";
+
+                const botReply = await getBotResponse(userMsg);
+                appendMessage(botReply, "bot");
+            }
+
+            // === FETCH BOT RESPONSES ===
+            async function getBotResponse(input) {
+                const userMessage = input.toLowerCase().trim();
+
+                try {
+                    const res = await fetch('/Scripts/chatbot-responses.json');
+                    if (!res.ok) throw new Error("HTTP error " + res.status);
+
+                    const data = await res.json();
+
+                    // Find best match
+                    for (const key in data) {
+                        if (userMessage.includes(key.toLowerCase())) {
+                            return data[key];
+                        }
+                    }
+
+                    return data["default"] || "Sorry, I don't understand that yet.";
+                } catch (err) {
+                    console.error("⚠️ Error fetching responses:", err);
+                    return "I’m having trouble loading responses. Please try again later.";
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>

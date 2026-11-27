@@ -1,0 +1,248 @@
+﻿@model IEnumerable<CrochetHeaven.Models.LiveLessonSession>
+
+@{
+    ViewBag.Title = "Live Lesson Sessions";
+    Layout = "~/Views/Shared/_InstructorLayout.cshtml";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+<style>
+    body {
+        background: linear-gradient(135deg, #8e24aa, #3949ab);
+        font-family: 'Segoe UI', sans-serif;
+        color: #333;
+        min-height: 100vh;
+    }
+
+    .page-header {
+        text-align: center;
+        color: #fff;
+        margin-top: 30px;
+        margin-bottom: 40px;
+    }
+
+        .page-header h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: #e0e0e0;
+        }
+
+    .create-btn {
+        display: inline-block;
+        margin: 0 auto 30px;
+        background: linear-gradient(90deg, #6a1b9a, #8e24aa);
+        color: #fff;
+        padding: 12px 20px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: all 0.3s;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+        .create-btn:hover {
+            background: linear-gradient(90deg, #8e24aa, #6a1b9a);
+            transform: translateY(-2px);
+        }
+
+    .session-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 25px;
+        padding: 0 40px 60px;
+    }
+
+    .session-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+        padding: 20px 25px;
+        position: relative;
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+        .session-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+        }
+
+    .session-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+        .session-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: #6a1b9a;
+        }
+
+    .session-status {
+        font-weight: bold;
+        font-size: 0.9rem;
+        padding: 5px 10px;
+        border-radius: 8px;
+        color: #fff;
+    }
+
+    .status-live {
+        background: #43a047;
+    }
+
+    .status-upcoming {
+        background: #ffb300;
+    }
+
+    .status-completed {
+        background: #757575;
+    }
+
+    .session-info {
+        margin-top: 8px;
+        font-size: 0.9rem;
+        color: #555;
+    }
+
+        .session-info i {
+            margin-right: 6px;
+            color: #6a1b9a;
+        }
+
+    .session-actions {
+        margin-top: 15px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .btn-small {
+        border: none;
+        color: #fff;
+        padding: 8px 14px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: 0.3s;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+        .btn-small i {
+            font-size: 0.9rem;
+        }
+
+        .btn-small:hover {
+            opacity: 0.9;
+        }
+
+    .btn-start {
+        background: #4caf50;
+    }
+
+    .btn-join {
+        background: #2196f3;
+    }
+
+    .btn-end {
+        background: #e53935;
+    }
+
+    .alert {
+        max-width: 700px;
+        margin: 0 auto 20px;
+        text-align: center;
+        padding: 12px;
+        border-radius: 8px;
+    }
+
+    .alert-success {
+        background: rgba(76, 175, 80, 0.15);
+        color: #2e7d32;
+        border: 1px solid rgba(76, 175, 80, 0.3);
+    }
+
+    .no-sessions {
+        text-align: center;
+        color: #fff;
+        font-size: 1rem;
+        margin-top: 40px;
+    }
+</style>
+
+<div class="page-header">
+    <h2>🎥 My Live Lesson Sessions</h2>
+    <p>Manage, start, and monitor your upcoming and completed live crochet classes.</p>
+</div>
+
+<div style="text-align:center;">
+    <a href="@Url.Action("Create", "LiveSessions")" class="create-btn">
+        <i class="fa fa-calendar-plus"></i> Schedule New Session
+    </a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (!Model.Any())
+{
+    <p class="no-sessions">No live sessions yet. Schedule one to begin teaching!</p>
+}
+else
+{
+    <div class="session-grid">
+        @foreach (var s in Model)
+        {
+            var statusClass = s.IsLive ? "status-live" :
+                              s.EndedAt != null ? "status-completed" : "status-upcoming";
+            var statusText = s.IsLive ? "🟢 Live Now" :
+                              s.EndedAt != null ? "✅ Completed" : "⏳ Upcoming";
+
+            <div class="session-card">
+                <div class="session-header">
+                    <h3>@s.Lesson?.Title</h3>
+                    <span class="session-status @statusClass">@statusText</span>
+                </div>
+
+                <div class="session-info">
+                    <p><i class="fa fa-calendar-alt"></i> <strong>Scheduled:</strong> @s.ScheduledAt.ToString("g")</p>
+                    <p><i class="fa fa-comment-dots"></i> <strong>Topic:</strong> @s.Title</p>
+                    <p><i class="fa fa-info-circle"></i> @s.Description</p>
+                </div>
+
+                <div class="session-actions">
+                    @if (!s.IsLive && s.EndedAt == null)
+                    {
+                        <form action="@Url.Action("Start", "LiveSessions", new { id = s.LiveLessonSessionID })" method="post">
+                            <button type="submit" class="btn-small btn-start">
+                                <i class="fa fa-play"></i> Start (Jitsi)
+                            </button>
+                        </form>
+                    }
+                    else if (s.IsLive)
+                    {
+                        <a href="@Url.Action("JoinLiveSession", "LiveSessions", new { id = s.LiveLessonSessionID })"
+                           target="_blank" class="btn-small btn-join">
+                            <i class="fa fa-video"></i> Join Live
+                        </a>
+
+                        <a href="@Url.Action("End", "LiveSessions", new { id = s.LiveLessonSessionID })"
+                           class="btn-small btn-end">
+                            <i class="fa fa-stop"></i> End
+                        </a>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}

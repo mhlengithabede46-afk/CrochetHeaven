@@ -1,0 +1,16 @@
+.vs/
+packages/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.pubxml
+*.pubxml.user
+.env
+*.mdf
+*.ldf
+/CrochetHeaven/CrochetHeaven/
+/CrochetHeaven/CrochetHeaven.sln
+/CrochetHeaven/Uploads/Videos/58a456c4-9726-429c-b649-c507db00acdc.mp4
+/CrochetHeaven/Uploads/Videos/59272b8e-c073-4bd5-acc4-c21b9d714405.mp4
+/CrochetHeaven/Uploads/Videos/e5857da4-adb7-4214-a739-5a6c25b53c75.mp4

@@ -1,0 +1,29 @@
+﻿@model IEnumerable<CrochetHeaven.Models.ForumPost>
+@{
+    ViewBag.Title = "Community Forum";
+    Layout = "~/Views/Shared/_UserLayout.cshtml";
+}
+<link href="~/Content/Design.css" rel="stylesheet" />
+
+<div class="contact">
+    <h2 style="text-transform: uppercase; color: #d32f2f; border-bottom: 3px solid #d32f2f; display:inline-block; padding-bottom:8px;">
+        🧶 Crochet Community
+    </h2>
+
+    <p style="margin-top:20px;">
+        <a href="@Url.Action("Create", "Forum")" class="mode-toggle-btn">Create Post</a>
+    </p>
+
+    @foreach (var post in Model)
+    {
+        <div class="card-dashboard" style="text-align:left;">
+            <h3>@post.Title</h3>
+            <p>@post.Content</p>
+            <small>Posted on @post.DatePosted.ToString("g")</small><br />
+            <a href="@Url.Action("Details", "Forum", new { id = post.PostID })" class="btn btn-primary btn-sm">View</a>
+            <form method="post" action="@Url.Action("Like", "Forum", new { id = post.PostID })" style="display:inline;">
+                <button type="submit" class="btn btn-outline-danger btn-sm">❤️ @post.Likes</button>
+            </form>
+        </div>
+    }
+</div>

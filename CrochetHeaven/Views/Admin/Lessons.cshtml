@@ -1,0 +1,22 @@
+﻿@model IEnumerable<CrochetHeaven.Models.Lesson>
+@{
+    ViewBag.Title = "All Lessons";
+}
+<h2>All Lessons</h2>
+
+<table class="table table-striped">
+    <tr>
+        <th>Title</th>
+        <th>Difficulty</th>
+        <th>Description</th>
+    </tr>
+
+    @foreach (var lesson in Model)
+    {
+        <tr>
+            <td>@lesson.Title</td>
+            <td>@lesson.DifficultyLevel</td>
+            <td>@lesson.Description</td>
+        </tr>
+    }
+</table>

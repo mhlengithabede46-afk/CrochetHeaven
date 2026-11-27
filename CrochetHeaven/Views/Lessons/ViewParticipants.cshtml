@@ -1,0 +1,41 @@
+﻿@model IEnumerable<dynamic>
+@{
+    ViewBag.Title = "Lesson Participants";
+    Layout = "~/Views/Shared/_InstructorLayout.cshtml";
+}
+<link href="~/Content/Design.css" rel="stylesheet" />
+
+<h2>👥 Participants for: <span style="color:#d32f2f;">@ViewBag.LessonTitle</span></h2>
+
+@if (!Model.Any())
+{
+    <p>No one has joined this lesson yet.</p>
+}
+else
+{
+    <table class="table table-bordered table-striped">
+        <thead style="background-color:#f5f5f5;">
+            <tr>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th>Date Joined</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model)
+            {
+                <tr>
+                    <td>@p.FullName</td>
+                    <td>@p.Email</td>
+                    <td>@p.DateJoined.ToShortDateString()</td>
+                    <td>
+                        <span class="badge @(p.IsCompleted ? "bg-success" : "bg-warning")">
+                            @(p.IsCompleted ? "Completed" : "In Progress")
+                        </span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

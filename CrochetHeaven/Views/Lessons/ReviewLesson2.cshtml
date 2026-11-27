@@ -1,0 +1,173 @@
+﻿@model IEnumerable<CrochetHeaven.Models.LessonStep>
+@{
+    var lesson = ViewBag.Lesson as CrochetHeaven.Models.Lesson;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+<style>
+    .lesson-container {
+        background: linear-gradient(145deg, #ede7f6, #fff);
+        border-radius: 20px;
+        padding: 30px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        max-width: 900px;
+        margin: 40px auto;
+    }
+
+    h1 {
+        color: #6a1b9a;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    p.lesson-desc {
+        color: #555;
+        text-align: center;
+        font-size: 1.1rem;
+        margin-bottom: 25px;
+    }
+
+    .video-wrapper {
+        margin: 20px 0;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.15);
+    }
+
+    .progress-bar-container {
+        background: #eee;
+        border-radius: 30px;
+        height: 25px;
+        margin: 30px 0;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        background: linear-gradient(90deg, #9c27b0, #7b1fa2);
+        height: 100%;
+        text-align: center;
+        color: #fff;
+        font-weight: bold;
+        line-height: 25px;
+        transition: width 0.4s ease-in-out;
+    }
+
+    .steps-section h3 {
+        color: #4a148c;
+        margin-bottom: 15px;
+        font-weight: 600;
+    }
+
+    .step-card {
+        background: #fff;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-radius: 12px;
+        border-left: 6px solid #9c27b0;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+    }
+
+        .step-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .step-card h4 {
+            color: #9c27b0;
+            margin-bottom: 10px;
+        }
+
+        .step-card p {
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+    .btn-complete {
+        background: #43a047;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+        .btn-complete:hover {
+            background: #2e7d32;
+        }
+
+    .completed-badge {
+        background: #c8e6c9;
+        color: #2e7d32;
+        font-weight: bold;
+        padding: 6px 12px;
+        border-radius: 6px;
+    }
+
+    .back-btn {
+        display: inline-block;
+        margin-top: 30px;
+        text-decoration: none;
+        background: #9c27b0;
+        color: #fff;
+        padding: 10px 20px;
+        border-radius: 8px;
+        transition: 0.3s;
+    }
+
+        .back-btn:hover {
+            background: #7b1fa2;
+        }
+</style>
+
+<div class="lesson-container">
+    <h1>@lesson.Title</h1>
+    <p class="lesson-desc">@lesson.Description</p>
+
+    @if (!string.IsNullOrEmpty(lesson.VideoUrl))
+    {
+        <div class="video-wrapper">
+            <video width="100%" height="400" controls>
+                <source src="@Url.Content(lesson.VideoUrl)" type="video/mp4" />
+                Your browser does not support the video tag.
+            </video>
+        </div>
+    }
+
+    <div class="progress-bar-container">
+        <div class="progress-fill" style="width:@ViewBag.Progress%">@ViewBag.Progress%</div>
+    </div>
+
+    <div class="steps-section">
+        <h3><i class="fas fa-list-check"></i> Lesson Steps</h3>
+
+        @foreach (var step in Model)
+        {
+            <div class="step-card">
+                <h4>Step @step.StepOrder: @step.StepTitle</h4>
+                <p>@step.StepDescription</p>
+
+                @if (step.IsMandatory)
+                {
+                    <span class="completed-badge"><i class="fa fa-check"></i> Completed</span>
+                }
+                else
+                {
+                    using (Html.BeginForm("MarkStepComplete", "Lessons", FormMethod.Post))
+                    {
+                        @Html.Hidden("stepId", step.LessonStepID)
+                        <button type="submit" class="btn-complete">
+                            <i class="fa fa-check-circle"></i> Mark as Complete
+                        </button>
+                    }
+                }
+            </div>
+        }
+    </div>
+
+    <a href="@Url.Action("MyLessons", "Users")" class="back-btn">
+        <i class="fa fa-arrow-left"></i> Back to My Lessons
+    </a>
+</div>

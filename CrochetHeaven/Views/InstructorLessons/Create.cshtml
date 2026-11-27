@@ -1,0 +1,123 @@
+﻿@model CrochetHeaven.Models.Lesson
+@{
+    ViewBag.Title = "Create Lesson";
+    Layout = "~/Views/Shared/_InstructorLayout.cshtml";
+}
+
+<h2 class="text-center" style="color:#d32f2f; margin-bottom:25px;">🧶 Create a New Crochet Lesson</h2>
+
+@using (Html.BeginForm("Create", "InstructorLessons", FormMethod.Post, new { enctype = "multipart/form-data" }))
+{
+    @Html.AntiForgeryToken()
+
+    <div class="container" style="max-width:900px; margin:auto; background:#fff; padding:30px; border-radius:15px; box-shadow:0 3px 15px rgba(0,0,0,0.1);">
+
+        <!-- 🔹 Lesson Info Section -->
+        <h3 class="text-primary mb-3">Lesson Details</h3>
+        <div class="mb-3">
+            <label>Lesson Title</label>
+            @Html.TextBoxFor(m => m.Title, new { @class = "form-control", placeholder = "e.g., Crochet Flower Pattern", required = "required" })
+        </div>
+
+        <div class="mb-3">
+            <label>Description</label>
+            @Html.TextAreaFor(m => m.Description, new { @class = "form-control", rows = 3, placeholder = "Describe what this lesson covers...", required = "required" })
+        </div>
+
+        <div class="mb-3">
+            <label>Difficulty Level</label>
+            @Html.TextBoxFor(m => m.DifficultyLevel, new { @class = "form-control", placeholder = "Beginner / Intermediate / Advanced", required = "required" })
+        </div>
+
+        <!-- 🔹 Upload Media -->
+        <div class="row mt-4">
+            <div class="col-md-6">
+                <label>Lesson Thumbnail</label>
+                <input type="file" name="ThumbnailImage" class="form-control" accept="image/*" onchange="previewImage(this, '#thumbPreview')" />
+                <div class="mt-2 text-center">
+                    <img id="thumbPreview" src="#" alt="Thumbnail Preview" style="display:none; max-width:100%; border-radius:10px;" />
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <label>Lesson Video</label>
+                <input type="file" name="VideoFile" class="form-control" accept="video/*" onchange="previewVideo(this, '#videoPreview')" />
+                <div class="mt-2 text-center">
+                    <video id="videoPreview" width="100%" controls style="display:none; border-radius:10px;"></video>
+                </div>
+            </div>
+        </div>
+
+        <hr class="mt-4" />
+        <h3 class="text-primary mb-3">🪡 Lesson Steps (Up to 5)</h3>
+        <p class="text-muted">Add up to 5 steps with titles, descriptions, and optional images.</p>
+
+        @for (int i = 1; i <= 5; i++)
+        {
+            <div class="border p-3 mb-4 rounded bg-light">
+                <h5 style="color:#d32f2f;">Step @i</h5>
+
+                <label>Step Title</label>
+                <input type="text" name="Step@iTitle" class="form-control" placeholder="Step @i title" />
+
+                <label class="mt-2">Description</label>
+                <textarea name="Step@iDescription" class="form-control" rows="2" placeholder="Step @i description"></textarea>
+
+                <label class="mt-2">Step Image (optional)</label>
+                <input type="file" name="Step@iImage" class="form-control" accept="image/*" onchange="previewImage(this, '#stepPreview@i')" />
+
+                <div class="mt-2 text-center">
+                    <img id="stepPreview@i" src="#" alt="Step @i Preview" style="display:none; max-width:100%; border-radius:10px;" />
+                </div>
+            </div>
+        }
+
+        <hr />
+        <div class="d-grid">
+            <button type="submit" class="btn btn-success btn-lg">
+                <i class="fas fa-save"></i> Save Lesson
+            </button>
+        </div>
+
+        <div class="progress mt-4" style="height:10px; display:none;">
+            <div id="uploadProgress" class="progress-bar progress-bar-striped progress-bar-animated" style="width:0%;"></div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        // ✅ Image preview handler
+        function previewImage(input, target) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    $(target).attr('src', e.target.result).show();
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // ✅ Video preview handler
+        function previewVideo(input, target) {
+            if (input.files && input.files[0]) {
+                const fileURL = URL.createObjectURL(input.files[0]);
+                $(target).attr('src', fileURL).show();
+            }
+        }
+
+        // ✅ Fake progress bar animation (optional visual feedback)
+        $('form').on('submit', function () {
+            $('.progress').show();
+            let width = 0;
+            const interval = setInterval(function () {
+                if (width >= 100) {
+                    clearInterval(interval);
+                } else {
+                    width += 5;
+                    $('#uploadProgress').css('width', width + '%');
+                }
+            }, 200);
+        });
+    </script>
+}

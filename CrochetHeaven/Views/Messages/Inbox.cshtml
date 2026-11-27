@@ -1,0 +1,41 @@
+﻿@model IEnumerable<CrochetHeaven.Models.User>
+@{
+    ViewBag.Title = "Inbox";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="~/Content/Design.css" rel="stylesheet" />
+
+<div class="contact">
+    <h2 style="text-transform: uppercase; color: #d32f2f; border-bottom: 3px solid #d32f2f; display: inline-block; padding-bottom: 8px;">
+        📥 Inbox
+    </h2>
+
+    <p style="margin-top: 20px;">
+        <a href="@Url.Action("Create", "Messages")" class="mode-toggle-btn">
+            <i class="fas fa-plus"></i> New Message
+        </a>
+    </p>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="empty-chat">
+            <i class="fas fa-envelope-open-text"></i>
+            <h4>No conversations yet</h4>
+            <p>Start a new chat with another user or instructor.</p>
+        </div>
+    }
+    else
+    {
+        <div class="card-grid">
+            @foreach (var user in Model)
+            {
+                <a href="@Url.Action("Chat", "Messages", new { userId = user.UserID })" class="card-dashboard">
+                    <i class="fas fa-user-circle"></i>
+                    <h3>@user.FullName</h3>
+                    <p>Click to open your chat with @user.FullName</p>
+                </a>
+            }
+        </div>
+    }
+</div>

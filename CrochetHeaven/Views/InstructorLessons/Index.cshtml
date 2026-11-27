@@ -1,0 +1,252 @@
+﻿@using System.Linq
+@model IEnumerable<CrochetHeaven.Models.Lesson>
+
+@{
+    ViewBag.Title = "Manage Lessons";
+    Layout = "~/Views/Shared/_InstructorLayout.cshtml";
+}
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+
+<style>
+    body {
+        background: linear-gradient(135deg, #8e24aa, #3949ab);
+        font-family: 'Segoe UI', sans-serif;
+        color: #333;
+    }
+
+    .page-header {
+        text-align: center;
+        margin: 40px 0 20px;
+        color: #fff;
+    }
+
+        .page-header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: rgba(255,255,255,0.85);
+            font-size: 1rem;
+        }
+
+    .create-btn {
+        display: inline-block;
+        background: #43a047;
+        color: #fff;
+        padding: 12px 22px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.3s ease;
+        margin: 15px 0 25px;
+    }
+
+        .create-btn:hover {
+            background: #2e7d32;
+            transform: translateY(-2px);
+        }
+
+    .lesson-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 30px;
+        padding-bottom: 60px;
+    }
+
+    .lesson-card {
+        background: rgba(255,255,255,0.9);
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        backdrop-filter: blur(6px);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .lesson-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 25px rgba(0,0,0,0.3);
+        }
+
+        .lesson-card video,
+        .lesson-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-bottom: 1px solid #ddd;
+        }
+
+    .lesson-content {
+        padding: 18px 20px;
+    }
+
+        .lesson-content h3 {
+            font-size: 1.2rem;
+            color: #6a1b9a;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .lesson-content p {
+            font-size: 0.95rem;
+            color: #555;
+            min-height: 45px;
+        }
+
+    .lesson-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+        font-size: 0.85rem;
+        color: #777;
+    }
+
+    .badge {
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        text-transform: capitalize;
+    }
+
+        .badge.beginner {
+            background: #c8e6c9;
+            color: #256029;
+        }
+
+        .badge.intermediate {
+            background: #fff9c4;
+            color: #827717;
+        }
+
+        .badge.advanced {
+            background: #ffcdd2;
+            color: #b71c1c;
+        }
+
+    .lesson-actions {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 15px;
+    }
+
+    .btn-edit,
+    .btn-delete,
+    .btn-attendance {
+        display: inline-block;
+        text-decoration: none;
+        padding: 8px 14px;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #fff;
+        transition: all 0.25s ease;
+    }
+
+    .btn-edit {
+        background: #1976d2;
+    }
+
+        .btn-edit:hover {
+            background: #0d47a1;
+        }
+
+    .btn-delete {
+        background: #d32f2f;
+    }
+
+        .btn-delete:hover {
+            background: #b71c1c;
+        }
+
+    .btn-attendance {
+        background: #6a1b9a;
+        width: 100%;
+        text-align: center;
+        margin-top: 12px;
+        font-weight: 600;
+    }
+
+        .btn-attendance:hover {
+            background: #4a148c;
+        }
+
+    .alert-success {
+        background: #c8e6c9;
+        color: #256029;
+        padding: 12px;
+        border-radius: 6px;
+        margin-bottom: 20px;
+    }
+</style>
+
+<div class="page-header">
+    <h1>🧶 Manage Your Crochet Lessons</h1>
+    <p>View, edit, or delete your lessons — and track who’s learning with you.</p>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert-success">@TempData["Success"]</div>
+}
+
+<a href="@Url.Action("Create", "InstructorLessons")" class="create-btn">
+    <i class="fas fa-plus"></i> Create New Lesson
+</a>
+
+@if (Model == null || !Model.Any())
+{
+    <p style="color:#fff; margin-top:20px; text-align:center;">No lessons found yet. Start by creating your first one!</p>
+}
+else
+{
+    <div class="lesson-grid">
+        @foreach (var item in Model)
+        {
+            var difficulty = (item.DifficultyLevel ?? "").ToLower();
+            var badgeClass = difficulty.Contains("beginner") ? "beginner"
+                             : difficulty.Contains("intermediate") ? "intermediate"
+                             : difficulty.Contains("advanced") ? "advanced" : "";
+
+            <div class="lesson-card">
+                @if (!string.IsNullOrEmpty(item.VideoUrl))
+                {
+                    <video controls>
+                        <source src="@Url.Content(item.VideoUrl)" type="video/mp4" />
+                        Your browser does not support video playback.
+                    </video>
+                }
+                else
+                {
+                    <img src="@Url.Content("~/Content/placeholder.jpg")" alt="No preview available" />
+                }
+
+                <div class="lesson-content">
+                    <h3>@item.Title</h3>
+                    <p>@(item.Description?.Length > 100 ? item.Description.Substring(0, 100) + "..." : item.Description)</p>
+
+                    <div class="lesson-meta">
+                        <span class="badge @badgeClass">@item.DifficultyLevel</span>
+                        <span><i class="fa fa-calendar"></i> @item.DateAdded.ToShortDateString()</span>
+                    </div>
+
+                    <div class="lesson-actions">
+                        <a href="@Url.Action("Edit", new { id = item.LessonID })" class="btn-edit">
+                            <i class="fa fa-pen"></i> Edit
+                        </a>
+                        <a href="@Url.Action("Delete", new { id = item.LessonID })" class="btn-delete">
+                            <i class="fa fa-trash"></i> Delete
+                        </a>
+                    </div>
+
+                    <a href="@Url.Action("Attendance", new { id = item.LessonID })" class="btn-attendance">
+                        <i class="fa fa-users"></i> View Attendance
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+}

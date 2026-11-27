@@ -1,0 +1,24 @@
+﻿@model IEnumerable<CrochetHeaven.Models.User>
+@{
+    ViewBag.Title = "All Users";
+}
+<h2>All Registered Users</h2>
+
+<table class="table table-striped">
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Phone</th>
+        <th>Location</th>
+    </tr>
+
+    @foreach (var user in Model)
+    {
+        <tr>
+            <td>@user.FullName</td>
+            <td>@user.Email</td>
+            <td>@user.PhoneNumber</td>
+            <td>@user.Location</td>
+        </tr>
+    }
+</table>
